@@ -1,0 +1,2664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tet Holiday Quiz Arena • English 6 Unit 6: Skills 1</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Google Fonts: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Supabase JS v2 UMD -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+
+  <style>
+    :root {
+      --tet-red: #E11D48;
+      --tet-crimson: #9F1239;
+      --tet-gold: #FBBF24;
+      --tet-cream: #FFFBEB;
+      --tet-peach: #FFE4E6;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #BE123C;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Festive crimson-coral gradient + golden sparkle dots */
+    .tet-bg-pattern {
+      background-image:
+        radial-gradient(rgba(254, 240, 138, 0.24) 2.5px, transparent 2.5px),
+        radial-gradient(rgba(255, 255, 255, 0.15) 2px, transparent 2px),
+        linear-gradient(155deg, #9F1239 0%, #E11D48 40%, #F43F5E 76%, #FB7185 100%);
+      background-size: 46px 46px, 46px 46px, 100% 100%;
+      background-position: 0 0, 23px 23px, 0 0;
+      background-attachment: fixed;
+    }
+
+    /* Falling petals animation */
+    @keyframes petalFall {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.9;
+      }
+      88% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(108vh) translateX(48px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    .petal {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 5;
+      user-select: none;
+      animation: petalFall linear infinite;
+    }
+
+    /* Lantern gentle swing */
+    @keyframes swing {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+    .lantern-swing {
+      transform-origin: top center;
+      animation: swing 3.4s ease-in-out infinite;
+    }
+    .lantern-swing-delayed {
+      transform-origin: top center;
+      animation: swing 4.1s ease-in-out 0.9s infinite;
+    }
+
+    /* Floating cute mascot */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSoft 3s ease-in-out infinite;
+    }
+
+    /* Cute 3D bubbly game buttons */
+    .btn-gold {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      box-shadow: 0 5px 0 #D97706;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #D97706;
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #D97706;
+    }
+
+    .btn-rose {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      box-shadow: 0 5px 0 #9F1239;
+    }
+    .btn-rose:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #9F1239;
+    }
+    .btn-rose:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9F1239;
+    }
+
+    .btn-emerald {
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 5px 0 #047857;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #047857;
+    }
+    .btn-emerald:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #047857;
+    }
+
+    .option-card {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      box-shadow: 0 4px 0 #FDE68A;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #F59E0B;
+      background-color: #FFFBEB;
+      box-shadow: 0 7px 0 #F59E0B;
+    }
+    .option-card:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #F59E0B;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .timer-urgent {
+      animation: timerPulse 0.6s ease-in-out infinite;
+    }
+
+    .avatar-chip {
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .avatar-chip.selected {
+      border-color: #E11D48;
+      background-color: #FFF1F2;
+      transform: scale(1.08);
+      box-shadow: 0 3px 0 #FDA4AF;
+    }
+
+    .glass-card {
+      background: rgba(255, 253, 247, 0.97);
+      border: 4px solid #FCD34D;
+      box-shadow: 0 18px 40px rgba(136, 19, 55, 0.28), 0 0 0 4px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FEF3C7; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #F59E0B; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D97706; }
+  </style>
+</head>
+<body class="tet-bg-pattern text-stone-900 flex flex-col justify-between relative selection:bg-amber-300 selection:text-rose-900">
+
+  <!-- Falling Petals Layer -->
+  <div id="petalsLayer" aria-hidden="true"></div>
+
+  <!-- Decorative Cute Hanging Lanterns -->
+  <div class="pointer-events-none fixed top-0 left-3 sm:left-7 z-10 hidden md:block lantern-swing" aria-hidden="true">
+    <svg width="68" height="128" viewBox="0 0 68 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="34" y1="0" x2="34" y2="24" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="22" y="22" width="24" height="7" rx="3.5" fill="#F59E0B"/>
+      <ellipse cx="34" cy="56" rx="26" ry="30" fill="#E11D48" stroke="#FDE047" stroke-width="3"/>
+      <ellipse cx="34" cy="56" rx="15" ry="30" stroke="#FBBF24" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="25" cy="53" r="2.6" fill="#FEF08A"/>
+      <circle cx="43" cy="53" r="2.6" fill="#FEF08A"/>
+      <circle cx="21" cy="58" r="3" fill="#FDA4AF" opacity="0.65"/>
+      <circle cx="47" cy="58" r="3" fill="#FDA4AF" opacity="0.65"/>
+      <path d="M29 59 Q34 64 39 59" stroke="#FEF08A" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+      <rect x="22" y="84" width="24" height="7" rx="3.5" fill="#F59E0B"/>
+      <line x1="28" y1="91" x2="26" y2="118" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="34" y1="91" x2="34" y2="123" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="40" y1="91" x2="42" y2="118" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="pointer-events-none fixed top-0 right-3 sm:right-7 z-10 hidden md:block lantern-swing-delayed" aria-hidden="true">
+    <svg width="68" height="122" viewBox="0 0 68 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="34" y1="0" x2="34" y2="20" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="22" y="18" width="24" height="7" rx="3.5" fill="#F59E0B"/>
+      <ellipse cx="34" cy="52" rx="26" ry="30" fill="#FB7185" stroke="#FDE047" stroke-width="3"/>
+      <ellipse cx="34" cy="52" rx="15" ry="30" stroke="#FDE047" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="25" cy="49" r="2.6" fill="#FFFBEB"/>
+      <circle cx="43" cy="49" r="2.6" fill="#FFFBEB"/>
+      <circle cx="21" cy="54" r="3" fill="#FECDD3" opacity="0.75"/>
+      <circle cx="47" cy="54" r="3" fill="#FECDD3" opacity="0.75"/>
+      <path d="M29 55 Q34 60 39 55" stroke="#FFFBEB" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+      <rect x="22" y="80" width="24" height="7" rx="3.5" fill="#F59E0B"/>
+      <line x1="28" y1="87" x2="26" y2="114" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="34" y1="87" x2="34" y2="119" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="40" y1="87" x2="42" y2="114" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Header Bar -->
+  <header class="w-full max-w-5xl mx-auto px-3 sm:px-5 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2 bg-rose-950/75 backdrop-blur-md border-2 border-amber-300/60 px-3.5 py-2 rounded-full text-amber-100 shadow-lg">
+      <span class="text-lg">🧧</span>
+      <span class="font-black text-xs sm:text-sm tracking-wide text-amber-200">ENGLISH 6 • UNIT 6: TET QUIZ</span>
+      <span id="connectionPill" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40">
+        <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+        <span id="connectionLabel">Connecting...</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Quick Leaderboard Button -->
+      <button id="headerRankingBtn" type="button" class="flex items-center gap-1.5 bg-white/95 hover:bg-amber-100 text-rose-800 border-2 border-amber-300 font-extrabold px-3.5 py-2 rounded-full shadow-md transition cursor-pointer text-xs sm:text-sm">
+        <span>🏆</span>
+        <span>Leaderboard</span>
+      </button>
+      <!-- BGM Toggle -->
+      <button id="bgmToggleBtn" type="button" class="flex items-center gap-1.5 bg-rose-950/75 hover:bg-rose-900 text-amber-200 border-2 border-amber-300/50 font-bold px-3 py-2 rounded-full shadow-md transition cursor-pointer text-xs sm:text-sm" title="Toggle Tet Background Music">
+        <span id="bgmIcon">🎵</span>
+        <span id="bgmLabel" class="hidden sm:inline">Music: Off</span>
+      </button>
+      <!-- SFX Toggle -->
+      <button id="sfxToggleBtn" type="button" class="flex items-center gap-1.5 bg-amber-300 hover:bg-amber-200 text-rose-950 border-2 border-amber-400 font-extrabold px-3 py-2 rounded-full shadow-md transition cursor-pointer text-xs sm:text-sm" title="Toggle Sound Effects">
+        <span id="sfxIcon">🔊</span>
+        <span id="sfxLabel" class="hidden sm:inline">SFX: On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-2xl border-2 font-extrabold text-sm sm:text-base flex items-center gap-2.5"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 bg-rose-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl p-6 max-w-md w-full shadow-2xl text-center animate-pop">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl mb-3">
+        <span>⚠️</span>
+      </div>
+      <h3 id="confirmTitle" class="font-black text-xl text-rose-900 mb-2">Confirm Action</h3>
+      <p id="confirmMessage" class="text-stone-600 text-sm sm:text-base mb-6 font-semibold">Are you sure you want to continue?</p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="confirmCancelBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-extrabold cursor-pointer transition">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="btn-rose px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold cursor-pointer transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase Setup Modal (for Teacher) -->
+  <div id="supabaseModal" class="fixed inset-0 bg-rose-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-amber-50 border-4 border-amber-400 rounded-3xl p-5 sm:p-6 max-w-2xl w-full shadow-2xl animate-pop my-auto">
+      <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-amber-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+            <span>🗄️</span>
+          </div>
+          <div>
+            <h3 class="font-black text-lg sm:text-xl text-rose-900">Supabase Sync Settings</h3>
+            <p class="text-xs text-stone-500 font-bold">Real-time scores &amp; leaderboard across all student devices</p>
+          </div>
+        </div>
+        <button id="closeSupabaseModalBtn" type="button" class="w-9 h-9 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-black cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 mb-4">
+        <div>
+          <label for="sbUrlInput" class="block text-xs font-extrabold text-rose-900 mb-1">Supabase Project URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 bg-white text-stone-900 font-bold text-sm focus:outline-none focus:border-rose-500">
+        </div>
+        <div>
+          <label for="sbKeyInput" class="block text-xs font-extrabold text-rose-900 mb-1">Supabase Anon / Publishable Key</label>
+          <input id="sbKeyInput" type="text" placeholder="sb_publishable_... or eyJhbGciOi..."
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 bg-white text-stone-900 font-bold text-sm focus:outline-none focus:border-rose-500">
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="saveSupabaseConfigBtn" type="button" class="btn-emerald bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-pointer inline-flex items-center gap-1.5">
+            <span>🔌</span> Save &amp; Connect
+          </button>
+          <button id="clearSupabaseConfigBtn" type="button" class="px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-extrabold text-xs sm:text-sm cursor-pointer">
+            Use Local Mode
+          </button>
+          <span id="sbTestStatus" class="text-xs font-extrabold text-stone-600"></span>
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-black text-rose-900 uppercase">
+            💻 Supabase SQL Setup (Run in SQL Editor)
+          </span>
+          <button id="copySqlBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-rose-950 font-extrabold text-xs cursor-pointer transition">
+            📋 Copy SQL
+          </button>
+        </div>
+        <pre id="supabaseSqlBlock" class="text-[11px] leading-relaxed bg-stone-900 text-emerald-300 p-3 rounded-xl overflow-x-auto max-h-44 font-mono select-all"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="w-full max-w-5xl mx-auto px-3 sm:px-5 py-3 flex-grow flex items-center justify-center z-20">
+
+    <!-- ==================== 1. HOME / ROLE SELECTION SCREEN ==================== -->
+    <section id="roleScreen" class="w-full max-w-4xl glass-card rounded-[2rem] p-5 sm:p-8 text-center animate-pop">
+      <!-- Cute Mascot + Title -->
+      <div class="flex flex-col items-center mb-5">
+        <div class="animate-float mb-2">
+          <!-- Cute Chibi Banh Chung & Blossoms SVG -->
+          <svg width="96" height="84" viewBox="0 0 110 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="22" r="10" fill="#FDE047"/>
+            <circle cx="20" cy="22" r="4" fill="#F59E0B"/>
+            <circle cx="92" cy="20" r="8" fill="#FDA4AF"/>
+            <circle cx="92" cy="20" r="3" fill="#E11D48"/>
+            <rect x="23" y="16" width="64" height="64" rx="16" fill="#22C55E" stroke="#15803D" stroke-width="4"/>
+            <rect x="23" y="42" width="64" height="10" fill="#FEF08A" opacity="0.88"/>
+            <rect x="50" y="16" width="10" height="64" fill="#FEF08A" opacity="0.88"/>
+            <circle cx="42" cy="48" r="4.2" fill="#1C1917"/>
+            <circle cx="68" cy="48" r="4.2" fill="#1C1917"/>
+            <circle cx="43.5" cy="46.5" r="1.4" fill="#FFFFFF"/>
+            <circle cx="69.5" cy="46.5" r="1.4" fill="#FFFFFF"/>
+            <ellipse cx="35" cy="55" rx="4.8" ry="2.8" fill="#FB7185" opacity="0.8"/>
+            <ellipse cx="75" cy="55" rx="4.8" ry="2.8" fill="#FB7185" opacity="0.8"/>
+            <path d="M49 56 Q55 63 61 56" stroke="#1C1917" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <circle cx="55" cy="14" r="6" fill="#E11D48" stroke="#FEF08A" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs sm:text-sm px-4 py-1 rounded-full mb-2">
+          <span>🌸</span>
+          <span>ENGLISH 6 • UNIT 6: OUR TET HOLIDAY (SKILLS 1)</span>
+          <span>🌼</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-rose-700 leading-tight drop-shadow-sm">
+          TET HOLIDAY QUIZ ARENA
+        </h1>
+        <p class="text-stone-600 text-sm sm:text-base max-w-xl mx-auto mt-1.5 font-bold">
+          10 name-shuffled questions • 20s per question with auto-next • Live score &amp; speed ranking!
+        </p>
+      </div>
+
+      <!-- Live Room Status Banner -->
+      <div id="globalRoomBanner" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border-2 border-amber-300 text-xs sm:text-sm font-extrabold text-stone-700 mb-6 shadow-sm">
+        <span>✨</span>
+        <span id="globalRoomStatusText">🟡 Waiting Room Mode — Enter your name to join and wait for your teacher!</span>
+      </div>
+
+      <!-- Two Cards: Student Join + Teacher Mode -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 text-left">
+        <!-- Student Card (7 cols) -->
+        <div class="md:col-span-7 bg-white rounded-3xl border-2 border-amber-300 p-5 sm:p-6 shadow-md flex flex-col justify-between relative overflow-hidden">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shadow-inner">
+                🎒
+              </div>
+              <div>
+                <h2 class="font-black text-xl text-rose-900">Student Join</h2>
+                <p class="text-xs text-stone-500 font-bold">Questions &amp; choices shuffle uniquely based on your name!</p>
+              </div>
+            </div>
+
+            <!-- Avatar Picker -->
+            <div class="mb-3.5">
+              <label class="block text-xs font-extrabold text-rose-900 mb-1.5 ml-1">Choose your Tet mascot:</label>
+              <div id="avatarPicker" class="grid grid-cols-6 gap-2">
+                <button type="button" data-avatar="🧧" class="avatar-chip selected h-11 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-2xl flex items-center justify-center cursor-pointer" title="Lucky Envelope">🧧</button>
+                <button type="button" data-avatar="🐱" class="avatar-chip h-11 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-2xl flex items-center justify-center cursor-pointer" title="Lucky Cat">🐱</button>
+                <button type="button" data-avatar="🐉" class="avatar-chip h-11 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-2xl flex items-center justify-center cursor-pointer" title="Baby Dragon">🐉</button>
+                <button type="button" data-avatar="🌸" class="avatar-chip h-11 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-2xl flex items-center justify-center cursor-pointer" title="Peach Blossom">🌸</button>
+                <button type="button" data-avatar="🏮" class="avatar-chip h-11 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-2xl flex items-center justify-center cursor-pointer" title="Lantern">🏮</button>
+                <button type="button" data-avatar="🍡" class="avatar-chip h-11 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-2xl flex items-center justify-center cursor-pointer" title="Sweet Treat">🍡</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <div class="sm:col-span-2">
+                <label for="studentNameInput" class="block text-xs font-extrabold text-rose-900 mb-1 ml-1">Full Name *</label>
+                <input type="text" id="studentNameInput" placeholder="e.g., Nguyen Minh Anh" maxlength="36"
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50/40 text-stone-900 font-extrabold text-base focus:outline-none focus:border-rose-500 focus:bg-white transition">
+              </div>
+              <div>
+                <label for="studentClassInput" class="block text-xs font-extrabold text-rose-900 mb-1 ml-1">Class (optional)</label>
+                <input type="text" id="studentClassInput" placeholder="e.g., 6A1" maxlength="12"
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50/40 text-stone-900 font-extrabold text-base focus:outline-none focus:border-rose-500 focus:bg-white transition">
+              </div>
+            </div>
+
+            <!-- Live personalized seed preview -->
+            <div id="seedPreviewBox" class="hidden mb-4 px-3.5 py-2 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800 flex items-center justify-between">
+              <span>🔀 Your unique shuffled quiz code:</span>
+              <span id="seedPreviewCode" class="font-mono font-black bg-white px-2.5 py-0.5 rounded-lg border border-rose-200 text-rose-700">#----</span>
+            </div>
+          </div>
+
+          <button id="studentJoinBtn" type="button" class="btn-gold w-full bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-rose-950 font-black text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+            <span id="studentJoinIcon">🚀</span>
+            <span id="studentJoinText">Join Waiting Room</span>
+          </button>
+        </div>
+
+        <!-- Teacher Card (5 cols) -->
+        <div class="md:col-span-5 bg-rose-50/80 rounded-3xl border-2 border-rose-200 p-5 sm:p-6 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-rose-200 text-rose-700 flex items-center justify-center text-xl">
+                <span>👩‍🏫</span>
+              </div>
+              <div>
+                <h2 class="font-black text-xl text-rose-950">Teacher Mode</h2>
+                <p class="text-xs text-stone-500 font-bold">Room control, Supabase &amp; Leaderboard</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 mb-5">
+              <div>
+                <label for="teacherPinInput" class="block text-xs font-extrabold text-rose-900 mb-1 ml-1">Teacher PIN</label>
+                <input type="password" id="teacherPinInput" placeholder="Enter teacher PIN..." maxlength="10"
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-rose-200 bg-white text-stone-900 font-extrabold text-base focus:outline-none focus:border-rose-500 transition">
+              </div>
+              <div class="bg-white/80 rounded-2xl p-3 text-xs text-stone-600 font-semibold space-y-1 border border-rose-100">
+                <p><span class="mr-1.5">🗄️</span>Real-time Supabase sync</p>
+                <p><span class="mr-1.5">🏆</span>Live score &amp; speed ranking</p>
+                <p><span class="mr-1.5">📊</span>Export class results (.CSV)</p>
+              </div>
+            </div>
+          </div>
+
+          <button id="teacherLoginBtn" type="button" class="btn-rose w-full bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-black text-base sm:text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+            <span>🔑</span>
+            <span>Open Dashboard</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. STUDENT WAITING LOBBY ==================== -->
+    <section id="waitingScreen" class="hidden w-full max-w-2xl glass-card rounded-[2rem] p-7 sm:p-10 text-center animate-pop">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-200/80 text-5xl mb-4 animate-bounce shadow-inner">
+        <span id="waitAvatar">🧧</span>
+      </div>
+      <h2 class="font-black text-2xl sm:text-3xl text-rose-800 mb-2">
+        You're in the Waiting Room!
+      </h2>
+      <p class="text-stone-600 font-bold mb-5">
+        Welcome, <strong id="waitStudentName" class="text-rose-700"></strong>! Please wait for your teacher to click <strong>Start Now</strong> so everyone begins together.
+      </p>
+
+      <div class="inline-flex items-center gap-2.5 bg-white border-2 border-amber-300 px-5 py-2.5 rounded-2xl font-extrabold text-stone-700 shadow-sm mb-4">
+        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+        <span>Currently <span id="waitPlayerCount" class="text-rose-600 font-black">1</span> student(s) in the room</span>
+      </div>
+
+      <div id="waitingClassmatesBox" class="flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto mb-5"></div>
+
+      <div class="bg-white/90 border-2 border-amber-200 rounded-2xl p-4 text-left text-xs sm:text-sm text-stone-600 font-semibold max-w-md mx-auto space-y-2 mb-6">
+        <p>🔀 <strong>Name-based shuffle:</strong> Question order and A/B/C/D options are uniquely shuffled for your name.</p>
+        <p>⏰ <strong>20 seconds per question:</strong> When time runs out, the quiz automatically moves to the next question.</p>
+        <p>🏆 <strong>Fair ranking:</strong> Ranked by highest score first, then fastest total time!</p>
+      </div>
+
+      <button id="leaveLobbyBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-extrabold text-sm cursor-pointer transition">
+        ← Change Name / Back
+      </button>
+    </section>
+
+    <!-- ==================== 3. QUIZ GAME SCREEN ==================== -->
+    <section id="quizScreen" class="hidden w-full max-w-4xl glass-card rounded-[2rem] p-4 sm:p-7 animate-pop">
+      <!-- Top Stats Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-3 border-b-2 border-amber-200/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="displayPlayerBadge" class="inline-flex items-center gap-1.5 bg-rose-600 text-white font-extrabold text-xs sm:text-sm px-3.5 py-1.5 rounded-2xl shadow-sm">
+            🧧 Student
+          </span>
+          <span class="bg-amber-200 text-rose-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-2xl">
+            Question <span id="currentQNum">1</span>/10
+          </span>
+          <span id="quizSeedBadge" class="hidden sm:inline-flex items-center gap-1 bg-rose-100 text-rose-700 font-mono font-extrabold text-xs px-2.5 py-1.5 rounded-xl border border-rose-200">
+            #----
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="streakBadge" class="hidden items-center gap-1 bg-orange-100 border-2 border-orange-300 text-orange-700 font-black text-xs px-2.5 py-1.5 rounded-2xl">
+            <span>🔥</span>
+            <span id="streakCount">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-emerald-100 border-2 border-emerald-300 text-emerald-900 font-black text-xs sm:text-sm px-3 py-1.5 rounded-2xl">
+            <span>⭐</span>
+            <span id="scoreDisplay">0</span> pts
+          </div>
+          <div id="timerBox" class="flex items-center gap-1.5 bg-white border-2 border-rose-300 rounded-2xl px-3.5 py-1.5 shadow-sm">
+            <span>⏰</span>
+            <span id="timerDisplay" class="font-black text-rose-700 text-base sm:text-lg w-7 text-center">20</span>
+            <span class="text-xs font-extrabold text-rose-400">s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Progress: Question Progress + 20s Countdown Bar -->
+      <div class="space-y-1.5 mb-5">
+        <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 10%;"></div>
+        </div>
+        <div class="w-full h-2 bg-rose-100 rounded-full overflow-hidden">
+          <div id="timerBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-3xl border-2 border-amber-200 p-4 sm:p-6 mb-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span id="questionCategory" class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full">
+            🏷️ Vocabulary
+          </span>
+          <span class="text-xs font-bold text-stone-400">
+            ⏱️ Total time: <span id="liveElapsedDisplay" class="font-mono text-sky-600 font-extrabold">0.0s</span>
+          </span>
+        </div>
+        <h2 id="questionText" class="text-xl sm:text-2xl md:text-[26px] font-black text-stone-900 leading-snug">
+          ...
+        </h2>
+      </div>
+
+      <!-- Options Grid -->
+      <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-5"></div>
+
+      <!-- Feedback Box -->
+      <div id="feedbackArea" class="hidden rounded-3xl p-4 border-2 transition-all">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div id="feedbackIcon" class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl flex-shrink-0 mt-0.5"></div>
+            <div>
+              <h3 id="feedbackTitle" class="font-black text-base sm:text-lg"></h3>
+              <p id="feedbackExplanation" class="text-xs sm:text-sm font-bold mt-0.5"></p>
+            </div>
+          </div>
+          <button id="nextBtn" type="button" class="btn-gold bg-amber-300 hover:bg-amber-200 text-rose-950 font-black text-sm sm:text-base px-5 py-2.5 rounded-2xl inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer">
+            <span id="nextBtnText">Next Question</span>
+            <span>➜</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. STUDENT RESULT + RANKING SCREEN ==================== -->
+    <section id="resultScreen" class="hidden w-full max-w-4xl glass-card rounded-[2rem] p-5 sm:p-8 text-center animate-pop">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-4xl shadow-xl mb-2 border-4 border-white">
+        🏆
+      </div>
+      <p id="resultPlayerName" class="text-rose-700 font-black text-sm sm:text-base uppercase tracking-wide mb-1"></p>
+      <h2 id="resultTitle" class="text-2xl sm:text-4xl font-black text-rose-800 mb-1">Quiz Complete!</h2>
+      <p id="resultSubtitle" class="text-stone-600 text-sm sm:text-base mb-5 font-bold"></p>
+
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 max-w-2xl mx-auto mb-6">
+        <div class="bg-white border-2 border-amber-300 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold text-stone-500 uppercase">Total Score</div>
+          <div class="font-black text-2xl sm:text-3xl text-rose-600 mt-0.5">
+            <span id="finalScore">0</span><span class="text-sm text-stone-400">/100</span>
+          </div>
+        </div>
+        <div class="bg-white border-2 border-emerald-300 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold text-stone-500 uppercase">Correct</div>
+          <div class="font-black text-2xl sm:text-3xl text-emerald-600 mt-0.5">
+            <span id="finalCorrect">0</span><span class="text-sm text-stone-400">/10</span>
+          </div>
+        </div>
+        <div class="bg-white border-2 border-sky-300 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold text-stone-500 uppercase">Total Time</div>
+          <div class="font-black text-2xl sm:text-3xl text-sky-600 mt-0.5">
+            <span id="finalTime">0.0</span><span class="text-sm text-stone-400">s</span>
+          </div>
+        </div>
+        <div class="bg-white border-2 border-purple-300 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <div class="text-[11px] font-extrabold text-stone-500 uppercase">Current Rank</div>
+          <div class="font-black text-2xl sm:text-3xl text-purple-600 mt-0.5">
+            <span id="finalRank">#1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs: Ranking vs Detailed Review -->
+      <div class="flex items-center justify-center gap-2 mb-4">
+        <button id="tabResultRanking" type="button" class="px-4 py-2 rounded-2xl bg-rose-600 text-white font-extrabold text-sm cursor-pointer transition shadow-sm">
+          🏆 Class Leaderboard
+        </button>
+        <button id="tabResultReview" type="button" class="px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-rose-900 font-extrabold text-sm cursor-pointer transition">
+          📋 Answer Review
+        </button>
+      </div>
+
+      <!-- Result Ranking Panel -->
+      <div id="resultRankingPanel" class="text-left max-w-3xl mx-auto mb-6">
+        <div id="resultPodium" class="grid grid-cols-3 gap-2 sm:gap-3 mb-4"></div>
+        <div class="bg-white border-2 border-amber-300 rounded-2xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto max-h-60 overflow-y-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 bg-amber-100 text-rose-950 font-black uppercase text-[11px] border-b border-amber-200">
+                <tr>
+                  <th class="py-2.5 px-3 text-center w-14">Rank</th>
+                  <th class="py-2.5 px-3">Student</th>
+                  <th class="py-2.5 px-3 text-center">Correct</th>
+                  <th class="py-2.5 px-3 text-center">Score</th>
+                  <th class="py-2.5 px-3 text-right">Time</th>
+                </tr>
+              </thead>
+              <tbody id="resultRankingBody" class="divide-y divide-amber-100 font-bold"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Review Panel -->
+      <div id="resultReviewPanel" class="hidden text-left max-w-3xl mx-auto mb-6">
+        <div id="reviewList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button id="replayCelebrationBtn" type="button" class="btn-rose px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm sm:text-base cursor-pointer inline-flex items-center gap-2">
+          <span>🎆</span> Launch Fireworks
+        </button>
+        <button id="playAgainBtn" type="button" class="btn-gold px-5 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 text-rose-950 font-black text-sm sm:text-base cursor-pointer inline-flex items-center gap-2">
+          <span>🔄</span> Play Again
+        </button>
+        <button id="backHomeBtn" type="button" class="px-5 py-3 rounded-2xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-extrabold text-sm sm:text-base cursor-pointer inline-flex items-center gap-2">
+          <span>🏠</span> Home
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. STANDALONE PUBLIC RANKING SCREEN ==================== -->
+    <section id="rankingScreen" class="hidden w-full max-w-4xl glass-card rounded-[2rem] p-5 sm:p-8 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-amber-200">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-200 text-amber-700 flex items-center justify-center text-2xl shadow-sm">
+            🏆
+          </div>
+          <div>
+            <h2 class="font-black text-xl sm:text-2xl text-rose-800">Tet Quiz Live Leaderboard</h2>
+            <p class="text-xs sm:text-sm font-bold text-stone-500">Ranked by Highest Score → Fastest Total Time</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="refreshRankingBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-rose-900 font-extrabold text-xs sm:text-sm cursor-pointer transition">
+            🔄 Refresh
+          </button>
+          <button id="closeRankingBtn" type="button" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-extrabold text-xs sm:text-sm cursor-pointer transition">
+            ← Back
+          </button>
+        </div>
+      </div>
+
+      <!-- Top 3 Podium -->
+      <div id="publicPodium" class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5"></div>
+
+      <!-- Full Ranking Table -->
+      <div class="bg-white border-2 border-amber-300 rounded-2xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto max-h-80 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-rose-700 text-amber-100 font-extrabold uppercase text-xs">
+              <tr>
+                <th class="py-3 px-3 text-center w-16">Rank</th>
+                <th class="py-3 px-3">Student</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-3 text-center">Correct</th>
+                <th class="py-3 px-3 text-center">Score</th>
+                <th class="py-3 px-3 text-right">Total Time</th>
+              </tr>
+            </thead>
+            <tbody id="publicRankingBody" class="divide-y divide-amber-100 font-bold"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. TEACHER DASHBOARD ==================== -->
+    <section id="teacherScreen" class="hidden w-full glass-card rounded-[2rem] p-4 sm:p-7 animate-pop">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-amber-200">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-700 text-amber-200 flex items-center justify-center text-2xl shadow">
+            <span>👩‍🏫</span>
+          </div>
+          <div>
+            <h2 class="font-black text-xl sm:text-2xl text-rose-900">Teacher Dashboard</h2>
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+              <span>Room Status:</span>
+              <span id="teacherRoomBadge" class="px-3 py-0.5 rounded-full bg-amber-200 text-amber-900 border border-amber-300">🟡 Waiting Room</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="openSupabaseModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-extrabold text-xs sm:text-sm cursor-pointer transition">
+            <span class="mr-1">🗄️</span> Supabase Setup
+          </button>
+          <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 font-extrabold text-xs sm:text-sm cursor-pointer transition">
+            <span class="mr-1">📊</span> Export CSV
+          </button>
+          <button id="teacherLogoutBtn" type="button" class="px-3.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-extrabold text-xs sm:text-sm cursor-pointer transition">
+            🚪 Log Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Room Mode Switcher (3-state Toggle Bar) -->
+      <div class="bg-white border-2 border-amber-300 rounded-3xl p-3.5 sm:p-4 mb-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs sm:text-sm font-black text-rose-900 uppercase tracking-wide">
+            🎛️ Room Mode Switcher (Click to Switch)
+          </span>
+          <div class="flex items-center gap-2">
+            <button id="btnCelebrateRoom" type="button" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-200 text-orange-800 border border-orange-300 font-extrabold text-xs cursor-pointer transition">
+              <span>🎆</span> Celebrate Top
+            </button>
+            <button id="btnResetRoom" type="button" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-extrabold text-xs cursor-pointer transition">
+              <span>🔄</span> Reset Room
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+          <button id="btnWaitingRoom" type="button" class="rounded-2xl border-2 p-3 text-left cursor-pointer transition flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">⏳</span>
+              <div>
+                <div class="font-black text-sm leading-tight">Waiting Room</div>
+                <div class="text-[11px] font-bold opacity-80">Students wait for approval</div>
+              </div>
+            </div>
+            <span id="pillWaiting" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-950 text-amber-200 uppercase">Active</span>
+          </button>
+
+          <button id="btnStartRoom" type="button" class="rounded-2xl border-2 p-3 text-left cursor-pointer transition flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">✅</span>
+              <div>
+                <div class="font-black text-sm leading-tight">Start Now / Live Play</div>
+                <div class="text-[11px] font-bold opacity-80">Launch quiz for everyone</div>
+              </div>
+            </div>
+            <span id="pillActive" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-200 uppercase">Active</span>
+          </button>
+
+          <button id="btnPauseRoom" type="button" class="rounded-2xl border-2 p-3 text-left cursor-pointer transition flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">⏸</span>
+              <div>
+                <div class="font-black text-sm leading-tight">Paused / Locked</div>
+                <div class="text-[11px] font-bold opacity-80">Block new entries</div>
+              </div>
+            </div>
+            <span id="pillEnded" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-950 text-rose-200 uppercase">Active</span>
+          </button>
+        </div>
+
+        <div id="teacherModeBanner" class="rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold border flex items-center gap-2">
+          <span>🟡</span>
+          <span id="teacherModeExplain">WAITING ROOM is active: Students enter the lobby and wait until you click "Start Now / Live Play".</span>
+        </div>
+      </div>
+
+      <!-- Live Stats Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 text-center shadow-sm">
+          <div class="text-xs font-extrabold text-stone-500 uppercase">Total Joined</div>
+          <div id="statTotal" class="font-black text-2xl sm:text-3xl text-stone-800 mt-1">0</div>
+        </div>
+        <div class="bg-white border-2 border-sky-200 rounded-2xl p-3.5 text-center shadow-sm">
+          <div class="text-xs font-extrabold text-sky-600 uppercase">Playing</div>
+          <div id="statPlaying" class="font-black text-2xl sm:text-3xl text-sky-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border-2 border-emerald-200 rounded-2xl p-3.5 text-center shadow-sm">
+          <div class="text-xs font-extrabold text-emerald-600 uppercase">Finished</div>
+          <div id="statFinished" class="font-black text-2xl sm:text-3xl text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border-2 border-rose-200 rounded-2xl p-3.5 text-center shadow-sm">
+          <div class="text-xs font-extrabold text-rose-600 uppercase">Avg Score</div>
+          <div id="statAvgScore" class="font-black text-2xl sm:text-3xl text-rose-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Real-time Leaderboard Table -->
+      <div class="bg-white border-2 border-amber-300 rounded-2xl overflow-hidden shadow-sm">
+        <div class="bg-rose-700 text-amber-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-black text-base sm:text-lg flex items-center gap-2">
+            <span>🏆</span> Live Leaderboard
+          </h3>
+          <span class="text-xs text-amber-100/90 font-bold">Ranking: Highest Score → Fastest Total Time</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-amber-100/90 text-rose-950 font-black text-xs uppercase border-b border-amber-200">
+                <th class="py-3 px-3 text-center w-16">Rank</th>
+                <th class="py-3 px-3">Student Name</th>
+                <th class="py-3 px-3 text-center">Quiz Code</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-3 text-center">Correct</th>
+                <th class="py-3 px-3 text-center">Score</th>
+                <th class="py-3 px-3 text-right">Total Time</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody" class="divide-y divide-amber-100 font-bold">
+              <tr>
+                <td colspan="7" class="py-8 text-center text-stone-400">
+                  No students have joined the room yet...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full text-center py-3 px-4 text-amber-100/90 text-xs sm:text-sm font-bold z-20">
+    🌸 English 6 Global Success • Unit 6: Our Tet Holiday (Skills 1) • Happy Lunar New Year 🧧
+  </footer>
+
+  <!-- ==================== JAVASCRIPT & SUPABASE REAL-TIME ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 0. SUPABASE & QUIZ CONFIGURATION
+      // =========================================================================
+      // Step 1: Run the SQL schema below in Supabase Dashboard -> SQL Editor.
+      // Step 2: Set your Project URL and Anon / Publishable Key below
+      //         (from Supabase Dashboard -> Project Settings -> API).
+      const DEFAULT_SUPABASE_CONFIG = {
+        url: "https://hqohdknzzjgvmhmenoqu.supabase.co",
+        anonKey: "sb_publishable_LQWhGi8Z1nTZdSVz6tAmAQ_MLEVVGQ_"
+      };
+      const ROOM_CODE = "unit6_tet";
+      const TEACHER_PIN = "7979";
+      const QUESTION_TIME_SEC = 20;
+      const AUTO_NEXT_TIMEOUT_MS = 1400;
+
+      const SUPABASE_SQL_SCHEMA = `-- 1. Quiz Room Status Table
+CREATE TABLE IF NOT EXISTS public.tet_quiz_rooms (
+  room_code TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'waiting',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO public.tet_quiz_rooms (room_code, status)
+VALUES ('unit6_tet', 'waiting')
+ON CONFLICT (room_code) DO NOTHING;
+
+-- 2. Student Scores & Ranking Table
+CREATE TABLE IF NOT EXISTS public.tet_quiz_players (
+  student_id TEXT PRIMARY KEY,
+  room_code TEXT NOT NULL DEFAULT 'unit6_tet',
+  name TEXT NOT NULL,
+  class_name TEXT DEFAULT '',
+  avatar TEXT DEFAULT '🧧',
+  exam_seed TEXT DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'playing',
+  score INTEGER NOT NULL DEFAULT 0,
+  correct_count INTEGER NOT NULL DEFAULT 0,
+  current_question INTEGER NOT NULL DEFAULT 0,
+  total_time_ms INTEGER NOT NULL DEFAULT 0,
+  joined_at BIGINT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 3. Enable RLS & Allow Public Read/Write
+ALTER TABLE public.tet_quiz_rooms ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tet_quiz_players ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow all tet_quiz_rooms" ON public.tet_quiz_rooms;
+CREATE POLICY "Allow all tet_quiz_rooms" ON public.tet_quiz_rooms
+  FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow all tet_quiz_players" ON public.tet_quiz_players;
+CREATE POLICY "Allow all tet_quiz_players" ON public.tet_quiz_players
+  FOR ALL USING (true) WITH CHECK (true);
+
+-- 4. Enable Realtime Sync
+ALTER PUBLICATION supabase_realtime ADD TABLE public.tet_quiz_rooms;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.tet_quiz_players;`;
+
+      // =========================================================================
+      // 1. 10 QUIZ QUESTIONS (ENGLISH 6 - UNIT 6 - SKILLS 1 - GLOBAL SUCCESS)
+      // =========================================================================
+      const BASE_QUIZ_DATA = [
+        {
+          id: 1,
+          category: "Vocabulary",
+          question: 'What does the phrase "strike midnight" mean?',
+          options: [
+            "Go to bed early",
+            "Reach 12 o'clock at night",
+            "Clean the house in the morning",
+            "Buy new clothes"
+          ],
+          correctIndex: 1,
+          explanation: '"Strike midnight" means to reach 12 o\'clock at night.'
+        },
+        {
+          id: 2,
+          category: "Vocabulary",
+          question: "Receiving ________ in red envelopes is a popular Tet tradition for children in Viet Nam and China.",
+          options: [
+            "lucky money",
+            "special food",
+            "old things",
+            "fireworks"
+          ],
+          correctIndex: 0,
+          explanation: '"Lucky money" is money given in red envelopes during Tet.'
+        },
+        {
+          id: 3,
+          category: "Reading - Russ",
+          question: "Where does Russ go with his parents on New Year's Eve?",
+          options: [
+            "To his grandparents' house",
+            "To a pagoda",
+            "To Times Square",
+            "To a flower market"
+          ],
+          correctIndex: 2,
+          explanation: "Russ goes to Times Square with his parents on New Year's Eve."
+        },
+        {
+          id: 4,
+          category: "Reading - Russ",
+          question: "What do people in the USA do when the clock strikes midnight?",
+          options: [
+            "They eat Banh Chung.",
+            "They cheer and sing.",
+            "They go to sleep.",
+            "They clean their houses."
+          ],
+          correctIndex: 1,
+          explanation: "When the clock strikes midnight, people in the USA cheer and sing."
+        },
+        {
+          id: 5,
+          category: "Reading - Wu",
+          question: "Which country is Wu from?",
+          options: [
+            "Viet Nam",
+            "The USA",
+            "Japan",
+            "China"
+          ],
+          correctIndex: 3,
+          explanation: "Wu is from China."
+        },
+        {
+          id: 6,
+          category: "Reading - Wu",
+          question: "What does Wu say children shouldn't do at Tet?",
+          options: [
+            "Dress beautifully",
+            "Get lucky money",
+            "Break things",
+            "Visit relatives"
+          ],
+          correctIndex: 2,
+          explanation: "Wu says children shouldn't break things at Tet."
+        },
+        {
+          id: 7,
+          category: "Reading - Mai",
+          question: "Who cooks special food like Banh Chung in Mai's family?",
+          options: [
+            "Her grandparents",
+            "Her mother",
+            "Her father",
+            "Mai and her brother"
+          ],
+          correctIndex: 1,
+          explanation: "In Mai's family, her mother cooks special food like Banh Chung."
+        },
+        {
+          id: 8,
+          category: "Reading - Summary",
+          question: "Who talks about making a wish in the reading text?",
+          options: [
+            "Russ",
+            "Wu",
+            "Mai",
+            "Both Wu and Mai"
+          ],
+          correctIndex: 2,
+          explanation: 'Mai talks about making a wish ("I\'ll make a wish") in the reading text.'
+        },
+        {
+          id: 9,
+          category: "Grammar & Speaking",
+          question: "At Tet, children ________ visit their grandparents and wish them good health.",
+          options: [
+            "shouldn't",
+            "should",
+            "don't",
+            "can't"
+          ],
+          correctIndex: 1,
+          explanation: 'Use "should" to give advice about good things to do at Tet.'
+        },
+        {
+          id: 10,
+          category: "Speaking - Real Life",
+          question: "Which of the following is something you shouldn't do during Tet?",
+          options: [
+            "Help parents clean the house",
+            "Wear nice clothes",
+            "Fight or say bad words",
+            "Smile a lot"
+          ],
+          correctIndex: 2,
+          explanation: "During Tet, you shouldn't fight or say bad words."
+        }
+      ];
+      const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+      // =========================================================================
+      // 2. DETERMINISTIC NAME-SEEDED SHUFFLING (QUESTIONS & OPTIONS)
+      // =========================================================================
+      function normalizeNameForSeed(name) {
+        return name.trim().toLowerCase().normalize('NFC').replace(/\s+/g, ' ');
+      }
+
+      function hashStringToUint32(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      function createMulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffleWithRng(array, rng) {
+        const arr = array.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      function getSeedCodeFromName(name) {
+        const norm = normalizeNameForSeed(name);
+        if (!norm) return "";
+        const h = hashStringToUint32(norm);
+        return "#" + h.toString(36).toUpperCase().slice(0, 4).padStart(4, "0");
+      }
+
+      function buildPersonalizedQuiz(studentFullName) {
+        const norm = normalizeNameForSeed(studentFullName);
+        const seed = hashStringToUint32(norm);
+        const rng = createMulberry32(seed);
+        const shuffledQuestions = shuffleWithRng(BASE_QUIZ_DATA, rng);
+        return shuffledQuestions.map((q) => {
+          const tagged = q.options.map((text, idx) => ({
+            text,
+            isCorrect: idx === q.correctIndex
+          }));
+          const shuffledOpts = shuffleWithRng(tagged, rng);
+          return {
+            id: q.id,
+            category: q.category,
+            question: q.question,
+            options: shuffledOpts.map((o) => o.text),
+            correctIndex: shuffledOpts.findIndex((o) => o.isCorrect),
+            explanation: q.explanation
+          };
+        });
+      }
+
+      // =========================================================================
+      // 3. STATE & STORAGE (SUPABASE + LOCAL REAL-TIME FALLBACK)
+      // =========================================================================
+      const LS_SB_CONFIG = "tet_quiz_supabase_cfg_v2";
+      const LS_ROOM_KEY = "tet_quiz_room_state_v3";
+      const LS_PLAYERS_KEY = "tet_quiz_players_v2";
+
+      let supabaseClient = null;
+      let supabaseChannel = null;
+      let pollInterval = null;
+      let isSupabaseConnected = false;
+
+      const syncChannel = typeof BroadcastChannel !== 'undefined'
+        ? new BroadcastChannel('tet_quiz_v2_sync')
+        : null;
+
+      let roomState = { status: 'waiting' };
+      let allPlayers = [];
+      let currentRole = null;
+      let previousScreenBeforeRanking = 'roleScreen';
+
+      // Student session state
+      let selectedAvatar = "🧧";
+      let studentId = "";
+      let studentName = "";
+      let studentClass = "";
+      let studentSeedCode = "";
+      let studentJoinedAt = 0;
+      let isQuizRunning = false;
+      let activeQuiz = [];
+      let currentIndex = 0;
+      let score = 0;
+      let correctCount = 0;
+      let currentStreak = 0;
+      let totalTimeMs = 0;
+      let questionStartTime = 0;
+      let timeLeft = QUESTION_TIME_SEC;
+      let timerInterval = null;
+      let autoAdvanceTimeout = null;
+      let isAnswered = false;
+      let userHistory = [];
+
+      function safeGetStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSetStorage(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+      function safeRemoveStorage(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+
+      function getSavedSupabaseConfig() {
+        const raw = safeGetStorage(LS_SB_CONFIG);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.url && parsed.anonKey) return parsed;
+          } catch (e) {}
+        }
+        if (DEFAULT_SUPABASE_CONFIG.url && DEFAULT_SUPABASE_CONFIG.anonKey) {
+          return DEFAULT_SUPABASE_CONFIG;
+        }
+        return null;
+      }
+
+      function setConnectionBadge(mode, label) {
+        const dot = document.getElementById('connectionDot');
+        const text = document.getElementById('connectionLabel');
+        text.textContent = label;
+        dot.classList.remove('bg-amber-300', 'bg-emerald-400', 'bg-sky-400', 'bg-rose-400', 'animate-pulse');
+        if (mode === 'supabase') {
+          dot.classList.add('bg-emerald-400');
+        } else if (mode === 'local') {
+          dot.classList.add('bg-sky-400');
+        } else {
+          dot.classList.add('bg-amber-300', 'animate-pulse');
+        }
+      }
+
+      // ---- Local fallback helpers ----
+      function loadLocalRoom() {
+        try {
+          const raw = safeGetStorage(LS_ROOM_KEY);
+          return raw ? JSON.parse(raw) : { status: 'waiting' };
+        } catch (e) {
+          return { status: 'waiting' };
+        }
+      }
+      function saveLocalRoom(state) {
+        roomState = state;
+        safeSetStorage(LS_ROOM_KEY, JSON.stringify(state));
+        if (syncChannel) syncChannel.postMessage({ type: 'room', data: state });
+        updateRoomStatusUI();
+      }
+      function loadLocalPlayers() {
+        try {
+          const raw = safeGetStorage(LS_PLAYERS_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function saveLocalPlayer(p) {
+        const list = loadLocalPlayers();
+        const idx = list.findIndex((item) => item.student_id === p.student_id);
+        if (idx >= 0) {
+          list[idx] = { ...list[idx], ...p };
+        } else {
+          list.push(p);
+        }
+        safeSetStorage(LS_PLAYERS_KEY, JSON.stringify(list));
+        applySortedPlayers(list);
+        if (syncChannel) syncChannel.postMessage({ type: 'players', data: list });
+      }
+      function removeLocalPlayer(id) {
+        const list = loadLocalPlayers().filter((item) => item.student_id !== id);
+        safeSetStorage(LS_PLAYERS_KEY, JSON.stringify(list));
+        applySortedPlayers(list);
+        if (syncChannel) syncChannel.postMessage({ type: 'players', data: list });
+      }
+      function clearLocalPlayers() {
+        safeSetStorage(LS_PLAYERS_KEY, JSON.stringify([]));
+        applySortedPlayers([]);
+        if (syncChannel) syncChannel.postMessage({ type: 'players', data: [] });
+      }
+
+      // ---- Sorting: Highest Score -> Fastest Total Time ----
+      function sortPlayers(list) {
+        return [...list].sort((a, b) => {
+          const scoreDiff = (b.score || 0) - (a.score || 0);
+          if (scoreDiff !== 0) return scoreDiff;
+          const timeA = a.total_time_ms > 0 ? a.total_time_ms : 99999999;
+          const timeB = b.total_time_ms > 0 ? b.total_time_ms : 99999999;
+          if (timeA !== timeB) return timeA - timeB;
+          return (a.joined_at || 0) - (b.joined_at || 0);
+        });
+      }
+
+      function renderWaitingClassmates() {
+        const box = document.getElementById('waitingClassmatesBox');
+        if (!box) return;
+        const waitingList = allPlayers.filter((p) => p.status === 'waiting' || p.status === 'playing');
+        if (waitingList.length === 0) {
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = waitingList.slice(0, 24).map((p) => {
+          const isMe = p.student_id === studentId;
+          return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border ${isMe ? 'bg-rose-100 border-rose-300 text-rose-800' : 'bg-white border-amber-200 text-stone-700'}">${escapeHtml(p.avatar || '🧧')} ${escapeHtml(p.name)}</span>`;
+        }).join('');
+      }
+
+      function applySortedPlayers(list) {
+        allPlayers = sortPlayers(list);
+        document.getElementById('waitPlayerCount').textContent = allPlayers.length;
+        renderWaitingClassmates();
+        if (currentRole === 'teacher') {
+          renderTeacherDashboard();
+        }
+        if (!document.getElementById('rankingScreen').classList.contains('hidden')) {
+          renderPublicRanking();
+        }
+        if (!document.getElementById('resultScreen').classList.contains('hidden')) {
+          renderResultRanking();
+        }
+      }
+
+      // ---- Supabase Init & Sync ----
+      function teardownSupabase() {
+        if (supabaseChannel && supabaseClient) {
+          try { supabaseClient.removeChannel(supabaseChannel); } catch (e) {}
+        }
+        supabaseChannel = null;
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          pollInterval = null;
+        }
+        supabaseClient = null;
+        isSupabaseConnected = false;
+      }
+
+      async function fetchSupabaseState() {
+        if (!supabaseClient) return false;
+        try {
+          const [roomRes, playersRes] = await Promise.all([
+            supabaseClient.from('tet_quiz_rooms').select('*').eq('room_code', ROOM_CODE).maybeSingle(),
+            supabaseClient.from('tet_quiz_players').select('*').eq('room_code', ROOM_CODE)
+          ]);
+          if (roomRes.error) throw roomRes.error;
+          if (playersRes.error) throw playersRes.error;
+
+          if (roomRes.data && roomRes.data.status) {
+            roomState = { status: roomRes.data.status };
+          } else {
+            roomState = { status: 'waiting' };
+          }
+          updateRoomStatusUI();
+          applySortedPlayers(playersRes.data || []);
+          return true;
+        } catch (err) {
+          console.warn("Supabase fetch error:", err.message || err);
+          return false;
+        }
+      }
+
+      async function initDataLayer() {
+        teardownSupabase();
+        const cfg = getSavedSupabaseConfig();
+
+        if (cfg && window.supabase && typeof window.supabase.createClient === 'function') {
+          try {
+            setConnectionBadge('connecting', 'Connecting Supabase...');
+            supabaseClient = window.supabase.createClient(cfg.url.trim(), cfg.anonKey.trim());
+            const ok = await fetchSupabaseState();
+            if (ok) {
+              isSupabaseConnected = true;
+              setConnectionBadge('supabase', 'Supabase Live');
+
+              supabaseChannel = supabaseClient
+                .channel('tet_quiz_realtime_' + ROOM_CODE)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'tet_quiz_players' }, () => {
+                  fetchSupabaseState();
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'tet_quiz_rooms' }, () => {
+                  fetchSupabaseState();
+                })
+                .subscribe();
+
+              pollInterval = setInterval(() => {
+                if (isSupabaseConnected) fetchSupabaseState();
+              }, 6000);
+              return true;
+            }
+          } catch (err) {
+            console.warn("Supabase init failed, switching to local mode:", err);
+          }
+        }
+
+        teardownSupabase();
+        setConnectionBadge('local', 'Local Mode');
+        roomState = loadLocalRoom();
+        updateRoomStatusUI();
+        applySortedPlayers(loadLocalPlayers());
+        return false;
+      }
+
+      async function upsertPlayerRecord(record) {
+        if (isSupabaseConnected && supabaseClient) {
+          try {
+            const { error } = await supabaseClient
+              .from('tet_quiz_players')
+              .upsert(record, { onConflict: 'student_id' });
+            if (!error) {
+              fetchSupabaseState();
+              return true;
+            }
+            console.warn("Supabase upsert player error:", error.message || error);
+          } catch (e) {
+            console.warn("Supabase upsert player exception:", e);
+          }
+        }
+        saveLocalPlayer(record);
+        return false;
+      }
+
+      async function deletePlayerRecord(id) {
+        if (!id) return;
+        if (isSupabaseConnected && supabaseClient) {
+          try {
+            const { error } = await supabaseClient
+              .from('tet_quiz_players')
+              .delete()
+              .eq('student_id', id);
+            if (!error) {
+              fetchSupabaseState();
+              return;
+            }
+          } catch (e) {}
+        }
+        removeLocalPlayer(id);
+      }
+
+      async function updateRoomRecord(nextStatus) {
+        const prevStatus = roomState.status;
+        roomState = { status: nextStatus };
+        updateRoomStatusUI();
+        if (isSupabaseConnected && supabaseClient) {
+          try {
+            const { error } = await supabaseClient
+              .from('tet_quiz_rooms')
+              .upsert({ room_code: ROOM_CODE, status: nextStatus, updated_at: new Date().toISOString() }, { onConflict: 'room_code' });
+            if (error) {
+              console.warn("Supabase update room error:", error.message || error);
+              roomState = { status: prevStatus };
+              updateRoomStatusUI();
+              showToast("Could not save room status to Supabase (check RLS/SQL)!", "error");
+              return false;
+            }
+            await fetchSupabaseState();
+            return true;
+          } catch (e) {
+            roomState = { status: prevStatus };
+            updateRoomStatusUI();
+            showToast("Failed to update room status on Supabase!", "error");
+            return false;
+          }
+        }
+        saveLocalRoom({ status: nextStatus });
+        return true;
+      }
+
+      async function resetAllPlayersAndRoom() {
+        if (isSupabaseConnected && supabaseClient) {
+          try {
+            const delRes = await supabaseClient.from('tet_quiz_players').delete().eq('room_code', ROOM_CODE);
+            const roomRes = await supabaseClient
+              .from('tet_quiz_rooms')
+              .upsert({ room_code: ROOM_CODE, status: 'waiting', updated_at: new Date().toISOString() }, { onConflict: 'room_code' });
+            if (!delRes.error && !roomRes.error) {
+              await fetchSupabaseState();
+              return true;
+            }
+            showToast("Failed to reset Supabase data!", "error");
+            return false;
+          } catch (e) {
+            showToast("Connection error while resetting Supabase!", "error");
+            return false;
+          }
+        }
+        saveLocalRoom({ status: 'waiting' });
+        clearLocalPlayers();
+        return true;
+      }
+
+      if (syncChannel) {
+        syncChannel.onmessage = (event) => {
+          if (isSupabaseConnected) return;
+          if (event.data && event.data.type === 'room') {
+            roomState = event.data.data;
+            updateRoomStatusUI();
+          } else if (event.data && event.data.type === 'players') {
+            applySortedPlayers(event.data.data);
+          }
+        };
+      }
+      window.addEventListener('storage', (e) => {
+        if (isSupabaseConnected) return;
+        if (e.key === LS_ROOM_KEY) {
+          roomState = loadLocalRoom();
+          updateRoomStatusUI();
+        } else if (e.key === LS_PLAYERS_KEY) {
+          applySortedPlayers(loadLocalPlayers());
+        }
+      });
+
+      function updateRoomStatusUI() {
+        const globalText = document.getElementById('globalRoomStatusText');
+        const teacherBadge = document.getElementById('teacherRoomBadge');
+        const joinBtn = document.getElementById('studentJoinBtn');
+        const joinIcon = document.getElementById('studentJoinIcon');
+        const joinText = document.getElementById('studentJoinText');
+
+        const btnWait = document.getElementById('btnWaitingRoom');
+        const btnStart = document.getElementById('btnStartRoom');
+        const btnPause = document.getElementById('btnPauseRoom');
+        const pillWait = document.getElementById('pillWaiting');
+        const pillActive = document.getElementById('pillActive');
+        const pillEnded = document.getElementById('pillEnded');
+        const modeBanner = document.getElementById('teacherModeBanner');
+        const modeExplain = document.getElementById('teacherModeExplain');
+
+        const inactiveCls = "rounded-2xl border-2 border-stone-200 bg-stone-50 hover:bg-amber-50/70 text-stone-600 p-3 text-left cursor-pointer transition flex items-center justify-between gap-2";
+
+        if (btnWait) btnWait.className = inactiveCls;
+        if (btnStart) btnStart.className = inactiveCls;
+        if (btnPause) btnPause.className = inactiveCls;
+        if (pillWait) pillWait.classList.add('hidden');
+        if (pillActive) pillActive.classList.add('hidden');
+        if (pillEnded) pillEnded.classList.add('hidden');
+
+        if (roomState.status === 'active') {
+          globalText.innerHTML = '<span class="text-emerald-700">🟢 LIVE PLAY Mode — Enter your name to start right away!</span>';
+          teacherBadge.textContent = "🟢 Live Play / Active";
+          teacherBadge.className = "px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+
+          if (joinBtn) {
+            joinBtn.className = "btn-emerald w-full bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-white font-black text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer";
+            joinIcon.textContent = "🎮";
+            joinText.textContent = "Play Now!";
+          }
+          if (btnStart) btnStart.className = "rounded-2xl border-2 border-emerald-500 bg-emerald-500 text-white shadow-md ring-4 ring-emerald-200 p-3 text-left cursor-pointer transition flex items-center justify-between gap-2";
+          if (pillActive) pillActive.classList.remove('hidden');
+          if (modeBanner) {
+            modeBanner.className = "rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold border bg-emerald-50 border-emerald-300 text-emerald-900 flex items-center gap-2";
+            modeBanner.firstElementChild.textContent = "🟢";
+            modeExplain.textContent = 'LIVE PLAY is active: All waiting students have started automatically, and late joiners can play immediately.';
+          }
+
+          if (currentRole === 'student' && !isQuizRunning && !document.getElementById('waitingScreen').classList.contains('hidden')) {
+            startStudentQuiz();
+          }
+        } else if (roomState.status === 'ended') {
+          globalText.innerHTML = '<span class="text-rose-700">🔴 Room is PAUSED — Please wait for your teacher to reopen!</span>';
+          teacherBadge.textContent = "🔴 Paused / Locked";
+          teacherBadge.className = "px-3 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300";
+
+          if (joinBtn) {
+            joinBtn.className = "w-full bg-stone-300 text-stone-600 font-black text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-not-allowed";
+            joinIcon.textContent = "🔒";
+            joinText.textContent = "Room Paused";
+          }
+          if (btnPause) btnPause.className = "rounded-2xl border-2 border-rose-600 bg-rose-500 text-white shadow-md ring-4 ring-rose-200 p-3 text-left cursor-pointer transition flex items-center justify-between gap-2";
+          if (pillEnded) pillEnded.classList.remove('hidden');
+          if (modeBanner) {
+            modeBanner.className = "rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold border bg-rose-50 border-rose-300 text-rose-900 flex items-center gap-2";
+            modeBanner.firstElementChild.textContent = "🔴";
+            modeExplain.textContent = 'Room is PAUSED: New student entries are temporarily locked.';
+          }
+        } else {
+          globalText.innerHTML = '<span class="text-amber-700">🟡 WAITING ROOM Mode — Enter your name to join and wait for your teacher!</span>';
+          teacherBadge.textContent = "🟡 Waiting Room";
+          teacherBadge.className = "px-3 py-0.5 rounded-full bg-amber-200 text-amber-900 border border-amber-300";
+
+          if (joinBtn) {
+            joinBtn.className = "btn-gold w-full bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-rose-950 font-black text-lg py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer";
+            joinIcon.textContent = "🚀";
+            joinText.textContent = "Join Waiting Room";
+          }
+          if (btnWait) btnWait.className = "rounded-2xl border-2 border-amber-500 bg-amber-300 text-rose-950 shadow-md ring-4 ring-amber-200 p-3 text-left cursor-pointer transition flex items-center justify-between gap-2";
+          if (pillWait) pillWait.classList.remove('hidden');
+          if (modeBanner) {
+            modeBanner.className = "rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-extrabold border bg-amber-50 border-amber-300 text-amber-950 flex items-center gap-2";
+            modeBanner.firstElementChild.textContent = "🟡";
+            modeExplain.textContent = 'WAITING ROOM is active: Students enter the lobby and wait until you click "Start Now / Live Play".';
+          }
+        }
+      }
+
+      // =========================================================================
+      // 4. FALLING PETALS & WEB AUDIO API (BGM + SFX)
+      // =========================================================================
+      function createFallingPetals() {
+        const layer = document.getElementById('petalsLayer');
+        const symbols = ['🌸', '🌼', '✨', '🌸', '🌼'];
+        for (let i = 0; i < 16; i++) {
+          const el = document.createElement('span');
+          el.className = 'petal';
+          el.textContent = symbols[i % symbols.length];
+          el.style.left = (Math.random() * 96 + 2).toFixed(1) + 'vw';
+          el.style.fontSize = (14 + Math.random() * 12).toFixed(0) + 'px';
+          el.style.animationDuration = (9 + Math.random() * 9).toFixed(1) + 's';
+          el.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
+          layer.appendChild(el);
+        }
+      }
+
+      let audioCtx = null;
+      let sfxEnabled = true;
+      let bgmEnabled = false;
+      let bgmTimer = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      const tetMelody = [
+        { f: 523.25, d: 0.22 }, { f: 659.25, d: 0.22 }, { f: 783.99, d: 0.22 }, { f: 659.25, d: 0.22 },
+        { f: 880.00, d: 0.34 }, { f: 783.99, d: 0.22 }, { f: 659.25, d: 0.22 }, { f: 587.33, d: 0.34 },
+        { f: 523.25, d: 0.22 }, { f: 587.33, d: 0.22 }, { f: 659.25, d: 0.22 }, { f: 783.99, d: 0.22 },
+        { f: 1046.50, d: 0.42 }, { f: 880.00, d: 0.22 }, { f: 783.99, d: 0.42 }
+      ];
+      let melodyStep = 0;
+
+      function startBGM() {
+        if (bgmTimer) return;
+        initAudio();
+        const playStep = () => {
+          if (!bgmEnabled || !audioCtx) return;
+          const note = tetMelody[melodyStep % tetMelody.length];
+          melodyStep++;
+          try {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(note.f, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + note.d + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + note.d + 0.15);
+          } catch (e) {}
+          bgmTimer = setTimeout(playStep, note.d * 1000 + 80);
+        };
+        playStep();
+      }
+
+      function stopBGM() {
+        clearTimeout(bgmTimer);
+        bgmTimer = null;
+      }
+
+      function playSound(type) {
+        if (!sfxEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          if (type === 'correct') {
+            [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+              gain.gain.setValueAtTime(0.2, now + idx * 0.065);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.32);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + idx * 0.065);
+              osc.stop(now + idx * 0.065 + 0.35);
+            });
+          } else if (type === 'wrong') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.linearRampToValueAtTime(140, now + 0.28);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.34);
+          } else if (type === 'tick') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(920, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } else if (type === 'celebrate') {
+            [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50].forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.11);
+              gain.gain.setValueAtTime(0.22, now + i * 0.11);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.44);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.11);
+              osc.stop(now + i * 0.11 + 0.46);
+            });
+          }
+        } catch (e) {}
+      }
+
+      function launchFireworks() {
+        if (typeof confetti !== 'function') return;
+        const end = Date.now() + 2600;
+        const colors = ['#E11D48', '#FBBF24', '#FB7185', '#10B981', '#F59E0B'];
+        (function frame() {
+          confetti({ particleCount: 5, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors });
+          confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors });
+          if (Math.random() < 0.16) {
+            confetti({
+              particleCount: 36,
+              spread: 95,
+              origin: { x: Math.random() * 0.6 + 0.2, y: Math.random() * 0.3 + 0.15 },
+              colors
+            });
+          }
+          if (Date.now() < end) requestAnimationFrame(frame);
+        })();
+      }
+
+      // =========================================================================
+      // 5. UI HELPERS
+      // =========================================================================
+      const SCREENS = ['roleScreen', 'waitingScreen', 'quizScreen', 'resultScreen', 'rankingScreen', 'teacherScreen'];
+
+      function getCurrentVisibleScreen() {
+        for (const id of SCREENS) {
+          if (!document.getElementById(id).classList.contains('hidden')) return id;
+        }
+        return 'roleScreen';
+      }
+
+      function showScreen(id) {
+        SCREENS.forEach((s) => document.getElementById(s).classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimeout = null;
+      function showToast(msg, type) {
+        const box = document.getElementById('toastBox');
+        box.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-2xl border-2 font-extrabold text-sm sm:text-base flex items-center gap-2.5 animate-pop';
+        if (type === 'error') {
+          box.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900');
+          box.innerHTML = `<span>❌</span> <span>${escapeHtml(msg)}</span>`;
+        } else if (type === 'success') {
+          box.classList.add('bg-emerald-50', 'border-emerald-400', 'text-emerald-900');
+          box.innerHTML = `<span>✅</span> <span>${escapeHtml(msg)}</span>`;
+        } else {
+          box.classList.add('bg-amber-50', 'border-amber-400', 'text-amber-950');
+          box.innerHTML = `<span>🔔</span> <span>${escapeHtml(msg)}</span>`;
+        }
+        box.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => box.classList.add('hidden'), 3000);
+      }
+
+      function customConfirm(title, message, onConfirm) {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+        document.getElementById('confirmCancelBtn').onclick = cleanup;
+        document.getElementById('confirmOkBtn').onclick = () => {
+          cleanup();
+          onConfirm();
+        };
+      }
+
+      function renderPodiumHtml(players) {
+        const top = players.slice(0, 3);
+        if (top.length === 0) {
+          return `<div class="col-span-3 py-4 text-center text-sm font-bold text-stone-400 bg-white/80 rounded-2xl border border-amber-200">No scores yet — Be the first to claim #1! 🚀</div>`;
+        }
+        const slots = [
+          { rank: 2, player: top[1], medal: '🥈', bg: 'bg-stone-100 border-stone-300', height: 'pt-4', badge: 'text-stone-700' },
+          { rank: 1, player: top[0], medal: '🥇', bg: 'bg-gradient-to-b from-amber-100 to-amber-200 border-amber-400 shadow-md', height: 'pt-2', badge: 'text-rose-700' },
+          { rank: 3, player: top[2], medal: '🥉', bg: 'bg-orange-50 border-orange-300', height: 'pt-5', badge: 'text-orange-800' }
+        ];
+        return slots.map((s) => {
+          if (!s.player) {
+            return `<div class="rounded-2xl border-2 border-dashed border-amber-200/80 bg-white/40 p-3 flex flex-col items-center justify-center text-stone-300 text-xs font-bold">${s.medal}<span class="mt-1">Open</span></div>`;
+          }
+          const timeText = s.player.total_time_ms > 0 ? `${(s.player.total_time_ms / 1000).toFixed(1)}s` : '—';
+          return `
+            <div class="rounded-2xl border-2 ${s.bg} p-2.5 sm:p-3.5 text-center flex flex-col items-center justify-between ${s.height}">
+              <div class="text-2xl sm:text-3xl leading-none">${s.medal}</div>
+              <div class="text-xl sm:text-2xl my-1">${escapeHtml(s.player.avatar || '🧧')}</div>
+              <div class="font-black text-xs sm:text-sm text-stone-900 truncate w-full">${escapeHtml(s.player.name)}</div>
+              <div class="font-black text-base sm:text-lg ${s.badge}">${s.player.score || 0} pts</div>
+              <div class="text-[11px] font-mono font-bold text-sky-700">${timeText}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 6. STUDENT FLOW (20s/QUESTION + AUTO-ADVANCE + NAME-SEEDED SHUFFLE)
+      // =========================================================================
+      function clearQuizTimers() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        if (autoAdvanceTimeout) {
+          clearTimeout(autoAdvanceTimeout);
+          autoAdvanceTimeout = null;
+        }
+      }
+
+      async function syncPlayerProgress(status) {
+        if (!studentId) return;
+        const record = {
+          student_id: studentId,
+          room_code: ROOM_CODE,
+          name: studentName,
+          class_name: studentClass,
+          avatar: selectedAvatar,
+          exam_seed: studentSeedCode,
+          status: status,
+          score: score,
+          correct_count: correctCount,
+          current_question: status === 'finished' ? activeQuiz.length : currentIndex + 1,
+          total_time_ms: Math.round(totalTimeMs),
+          joined_at: studentJoinedAt || Date.now(),
+          updated_at: new Date().toISOString()
+        };
+        await upsertPlayerRecord(record);
+      }
+
+      function startStudentQuiz() {
+        if (isQuizRunning) return;
+        isQuizRunning = true;
+        clearQuizTimers();
+        activeQuiz = buildPersonalizedQuiz(studentName);
+        currentIndex = 0;
+        score = 0;
+        correctCount = 0;
+        currentStreak = 0;
+        totalTimeMs = 0;
+        userHistory = [];
+
+        const classTag = studentClass ? ` (${studentClass})` : "";
+        document.getElementById('displayPlayerBadge').textContent = `${selectedAvatar} ${studentName}${classTag}`;
+        document.getElementById('quizSeedBadge').textContent = `Code ${studentSeedCode}`;
+        showScreen('quizScreen');
+        syncPlayerProgress('playing');
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        clearQuizTimers();
+        isAnswered = false;
+        timeLeft = QUESTION_TIME_SEC;
+        questionStartTime = performance.now();
+
+        const q = activeQuiz[currentIndex];
+        document.getElementById('currentQNum').textContent = currentIndex + 1;
+        document.getElementById('scoreDisplay').textContent = score;
+        document.getElementById('liveElapsedDisplay').textContent = (totalTimeMs / 1000).toFixed(1) + 's';
+        document.getElementById('progressBar').style.width = `${((currentIndex + 1) / activeQuiz.length) * 100}%`;
+        document.getElementById('questionCategory').textContent = `🏷️ ${q.category}`;
+        document.getElementById('questionText').textContent = q.question;
+
+        const streakBadge = document.getElementById('streakBadge');
+        if (currentStreak >= 2) {
+          streakBadge.classList.remove('hidden');
+          streakBadge.classList.add('flex');
+          document.getElementById('streakCount').textContent = `${currentStreak} streak`;
+        } else {
+          streakBadge.classList.add('hidden');
+          streakBadge.classList.remove('flex');
+        }
+
+        document.getElementById('feedbackArea').classList.add('hidden');
+        document.getElementById('nextBtnText').textContent =
+          currentIndex === activeQuiz.length - 1 ? "Finish & View Ranking" : "Next Question";
+
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = "";
+
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = "button";
+          btn.className = "option-card w-full text-left bg-white border-2 border-amber-200 rounded-2xl p-4 sm:p-5 flex items-center gap-3.5 cursor-pointer group";
+          btn.addEventListener('click', () => selectAnswer(idx));
+          btn.innerHTML = `
+            <span class="option-letter w-10 h-10 rounded-xl bg-amber-100 group-hover:bg-amber-400 text-rose-900 font-black text-lg flex items-center justify-center flex-shrink-0 transition-colors">
+              ${OPTION_LETTERS[idx]}
+            </span>
+            <span class="font-extrabold text-stone-800 text-sm sm:text-base leading-snug flex-grow">${escapeHtml(optText)}</span>
+            <span class="status-icon text-xl hidden flex-shrink-0"></span>
+          `;
+          optionsContainer.appendChild(btn);
+        });
+
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          if (!isAnswered) {
+            timeLeft--;
+            updateTimerUI();
+            if (timeLeft <= 5 && timeLeft > 0) playSound('tick');
+            if (timeLeft <= 0) {
+              clearInterval(timerInterval);
+              timerInterval = null;
+              handleTimeOut();
+            }
+          }
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        const display = document.getElementById('timerDisplay');
+        const box = document.getElementById('timerBox');
+        const bar = document.getElementById('timerBar');
+        display.textContent = timeLeft;
+        const pct = Math.max(0, (timeLeft / QUESTION_TIME_SEC) * 100);
+        bar.style.width = pct + '%';
+
+        if (timeLeft <= 5) {
+          box.classList.add('timer-urgent', 'border-rose-500', 'bg-rose-50');
+          display.classList.add('text-rose-600');
+        } else {
+          box.classList.remove('timer-urgent', 'border-rose-500', 'bg-rose-50');
+          display.classList.remove('text-rose-600');
+        }
+      }
+
+      function showFeedback(isCorrect, isTimeout, explanation) {
+        const area = document.getElementById('feedbackArea');
+        const icon = document.getElementById('feedbackIcon');
+        const title = document.getElementById('feedbackTitle');
+        const exp = document.getElementById('feedbackExplanation');
+
+        area.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'bg-rose-50', 'border-rose-400', 'bg-amber-100', 'border-amber-400');
+
+        if (isCorrect) {
+          area.classList.add('bg-emerald-50', 'border-emerald-400');
+          icon.className = "w-11 h-11 rounded-2xl flex items-center justify-center text-xl flex-shrink-0 mt-0.5 bg-emerald-200 text-emerald-700";
+          icon.textContent = '✓';
+          title.className = "font-black text-base sm:text-lg text-emerald-900";
+          title.textContent = "Awesome! +10 points 🎉";
+          exp.className = "text-xs sm:text-sm font-bold mt-0.5 text-emerald-800";
+        } else if (isTimeout) {
+          area.classList.add('bg-amber-100', 'border-amber-400');
+          icon.className = "w-11 h-11 rounded-2xl flex items-center justify-center text-xl flex-shrink-0 mt-0.5 bg-amber-300 text-amber-900";
+          icon.textContent = '⏰';
+          title.className = "font-black text-base sm:text-lg text-amber-950";
+          title.textContent = "Time's up! Moving to next question... ⏰";
+          exp.className = "text-xs sm:text-sm font-bold mt-0.5 text-amber-900";
+        } else {
+          area.classList.add('bg-rose-50', 'border-rose-400');
+          icon.className = "w-11 h-11 rounded-2xl flex items-center justify-center text-xl flex-shrink-0 mt-0.5 bg-rose-200 text-rose-700";
+          icon.textContent = '✕';
+          title.className = "font-black text-base sm:text-lg text-rose-900";
+          title.textContent = "Not quite right! 💡";
+          exp.className = "text-xs sm:text-sm font-bold mt-0.5 text-rose-800";
+        }
+        exp.textContent = explanation;
+        area.classList.add('animate-pop');
+      }
+
+      function handleTimeOut() {
+        if (isAnswered) return;
+        isAnswered = true;
+        totalTimeMs += QUESTION_TIME_SEC * 1000;
+        currentStreak = 0;
+        document.getElementById('liveElapsedDisplay').textContent = (totalTimeMs / 1000).toFixed(1) + 's';
+
+        const q = activeQuiz[currentIndex];
+        const optionButtons = document.querySelectorAll('#optionsContainer button');
+        optionButtons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove('cursor-pointer');
+          const letterBadge = btn.querySelector('.option-letter');
+          const statusIcon = btn.querySelector('.status-icon');
+          if (idx === q.correctIndex) {
+            btn.classList.remove('bg-white', 'border-amber-200');
+            btn.classList.add('bg-emerald-50', 'border-emerald-500');
+            letterBadge.classList.remove('bg-amber-100', 'text-rose-900');
+            letterBadge.classList.add('bg-emerald-600', 'text-white');
+            statusIcon.textContent = '✅';
+            statusIcon.classList.remove('hidden');
+          } else {
+            btn.classList.add('opacity-55');
+          }
+        });
+
+        playSound('wrong');
+        userHistory.push({
+          questionNum: currentIndex + 1,
+          category: q.category,
+          question: q.question,
+          userAnswerText: "Time's up (No answer selected)",
+          correctAnswerText: `${OPTION_LETTERS[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+          isCorrect: false,
+          explanation: q.explanation
+        });
+
+        syncPlayerProgress('playing');
+        showFeedback(false, true, q.explanation);
+
+        autoAdvanceTimeout = setTimeout(() => {
+          goToNextQuestion();
+        }, AUTO_NEXT_TIMEOUT_MS);
+      }
+
+      function selectAnswer(selectedIdx) {
+        if (isAnswered) return;
+        isAnswered = true;
+        clearQuizTimers();
+
+        const elapsed = Math.min(QUESTION_TIME_SEC * 1000, Math.max(100, Math.round(performance.now() - questionStartTime)));
+        totalTimeMs += elapsed;
+        document.getElementById('liveElapsedDisplay').textContent = (totalTimeMs / 1000).toFixed(1) + 's';
+
+        const q = activeQuiz[currentIndex];
+        const isCorrect = selectedIdx === q.correctIndex;
+        const optionButtons = document.querySelectorAll('#optionsContainer button');
+
+        optionButtons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove('cursor-pointer');
+          const letterBadge = btn.querySelector('.option-letter');
+          const statusIcon = btn.querySelector('.status-icon');
+          if (idx === q.correctIndex) {
+            btn.classList.remove('bg-white', 'border-amber-200');
+            btn.classList.add('bg-emerald-50', 'border-emerald-500');
+            letterBadge.classList.remove('bg-amber-100', 'text-rose-900');
+            letterBadge.classList.add('bg-emerald-600', 'text-white');
+            statusIcon.textContent = '✅';
+            statusIcon.classList.remove('hidden');
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.classList.remove('bg-white', 'border-amber-200');
+            btn.classList.add('bg-rose-50', 'border-rose-500', 'animate-shake');
+            letterBadge.classList.remove('bg-amber-100', 'text-rose-900');
+            letterBadge.classList.add('bg-rose-600', 'text-white');
+            statusIcon.textContent = '❌';
+            statusIcon.classList.remove('hidden');
+          } else {
+            btn.classList.add('opacity-55');
+          }
+        });
+
+        if (isCorrect) {
+          score += 10;
+          correctCount++;
+          currentStreak++;
+          document.getElementById('scoreDisplay').textContent = score;
+          playSound('correct');
+        } else {
+          currentStreak = 0;
+          playSound('wrong');
+        }
+
+        userHistory.push({
+          questionNum: currentIndex + 1,
+          category: q.category,
+          question: q.question,
+          userAnswerText: `${OPTION_LETTERS[selectedIdx]}. ${q.options[selectedIdx]}`,
+          correctAnswerText: `${OPTION_LETTERS[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+          isCorrect: isCorrect,
+          explanation: q.explanation
+        });
+
+        syncPlayerProgress('playing');
+        showFeedback(isCorrect, false, q.explanation);
+      }
+
+      function goToNextQuestion() {
+        clearQuizTimers();
+        currentIndex++;
+        if (currentIndex < activeQuiz.length) {
+          loadQuestion();
+        } else {
+          finishStudentQuiz();
+        }
+      }
+
+      function renderResultRanking() {
+        const myRankIdx = allPlayers.findIndex((p) => p.student_id === studentId);
+        document.getElementById('finalRank').textContent = myRankIdx >= 0 ? `#${myRankIdx + 1}` : '#—';
+        document.getElementById('resultPodium').innerHTML = renderPodiumHtml(allPlayers);
+
+        const tbody = document.getElementById('resultRankingBody');
+        if (allPlayers.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-stone-400">Updating leaderboard...</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = allPlayers.map((p, idx) => {
+          const rank = idx + 1;
+          const isMe = p.student_id === studentId;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const timeText = p.total_time_ms > 0 ? `${(p.total_time_ms / 1000).toFixed(2)}s` : '—';
+          const cls = p.class_name ? ` <span class="text-xs text-stone-400">(${escapeHtml(p.class_name)})</span>` : '';
+          return `
+            <tr class="${isMe ? 'bg-rose-100/80 ring-2 ring-inset ring-rose-300' : 'hover:bg-amber-50'}">
+              <td class="py-2.5 px-3 text-center font-black">${medal}</td>
+              <td class="py-2.5 px-3 text-stone-900">
+                <span class="mr-1">${escapeHtml(p.avatar || '🧧')}</span>
+                <span>${escapeHtml(p.name)}</span>${cls}
+                ${isMe ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full bg-rose-600 text-white uppercase">You</span>' : ''}
+              </td>
+              <td class="py-2.5 px-3 text-center text-emerald-700">${p.correct_count || 0}/10</td>
+              <td class="py-2.5 px-3 text-center font-black text-rose-700">${p.score || 0}</td>
+              <td class="py-2.5 px-3 text-right font-mono text-sky-700">${timeText}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function finishStudentQuiz() {
+        isQuizRunning = false;
+        clearQuizTimers();
+        await syncPlayerProgress('finished');
+
+        const classTag = studentClass ? ` • Class ${studentClass}` : '';
+        document.getElementById('resultPlayerName').textContent = `${selectedAvatar} ${studentName}${classTag} • Code ${studentSeedCode}`;
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('finalCorrect').textContent = correctCount;
+        document.getElementById('finalTime').textContent = (totalTimeMs / 1000).toFixed(1);
+
+        const titleEl = document.getElementById('resultTitle');
+        const subtitleEl = document.getElementById('resultSubtitle');
+        if (score >= 90) {
+          titleEl.textContent = "Tet Holiday Superstar! 🏮✨";
+          subtitleEl.textContent = "Outstanding! Your score and time have been posted to the live leaderboard.";
+        } else if (score >= 70) {
+          titleEl.textContent = "Tet Culture Ambassador! 🧧";
+          subtitleEl.textContent = "Great job! Check your live ranking below.";
+        } else {
+          titleEl.textContent = "Challenge Complete! 🌸";
+          subtitleEl.textContent = "Nice effort! Review the answer explanations below to master Unit 6.";
+        }
+
+        const reviewList = document.getElementById('reviewList');
+        reviewList.innerHTML = "";
+        userHistory.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-2xl border-2 bg-white ${item.isCorrect ? 'border-emerald-200' : 'border-rose-200'}`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${item.isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                Question ${item.questionNum} • ${escapeHtml(item.category)}
+              </span>
+              <span class="font-black text-xs ${item.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                ${item.isCorrect ? 'Correct (+10 pts)' : 'Incorrect'}
+              </span>
+            </div>
+            <p class="font-extrabold text-stone-900 text-sm mb-1">${escapeHtml(item.question)}</p>
+            <p class="text-xs ${item.isCorrect ? 'text-emerald-700 font-extrabold' : 'text-rose-600 font-bold'}">• Your answer: ${escapeHtml(item.userAnswerText)}</p>
+            ${!item.isCorrect ? `<p class="text-xs text-emerald-700 font-extrabold">• Correct answer: ${escapeHtml(item.correctAnswerText)}</p>` : ''}
+            <p class="text-xs text-stone-500 italic mt-0.5">${escapeHtml(item.explanation)}</p>
+          `;
+          reviewList.appendChild(card);
+        });
+
+        renderResultRanking();
+        document.getElementById('resultRankingPanel').classList.remove('hidden');
+        document.getElementById('resultReviewPanel').classList.add('hidden');
+        document.getElementById('tabResultRanking').className = "px-4 py-2 rounded-2xl bg-rose-600 text-white font-extrabold text-sm cursor-pointer transition shadow-sm";
+        document.getElementById('tabResultReview').className = "px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-rose-900 font-extrabold text-sm cursor-pointer transition";
+
+        showScreen('resultScreen');
+        playSound('celebrate');
+        launchFireworks();
+      }
+
+      // =========================================================================
+      // 7. PUBLIC RANKING & TEACHER DASHBOARD
+      // =========================================================================
+      function renderPublicRanking() {
+        document.getElementById('publicPodium').innerHTML = renderPodiumHtml(allPlayers);
+        const tbody = document.getElementById('publicRankingBody');
+        if (allPlayers.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-stone-400">No students have scored yet. Enter your name and join!</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = allPlayers.map((p, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const rowBg = rank === 1 ? 'bg-amber-50/80' : rank === 2 ? 'bg-stone-50/70' : rank === 3 ? 'bg-orange-50/50' : '';
+          let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">Waiting</span>`;
+          if (p.status === 'playing') {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">Playing (Q${p.current_question || 1}/10)</span>`;
+          } else if (p.status === 'finished') {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Finished</span>`;
+          }
+          const timeText = p.total_time_ms > 0 ? `${(p.total_time_ms / 1000).toFixed(2)}s` : '—';
+          const cls = p.class_name ? ` <span class="text-xs text-stone-400">(${escapeHtml(p.class_name)})</span>` : '';
+          return `
+            <tr class="${rowBg} hover:bg-amber-100/40 transition">
+              <td class="py-3 px-3 text-center font-black">${medal}</td>
+              <td class="py-3 px-3 text-stone-900">
+                <span class="mr-1.5">${escapeHtml(p.avatar || '🧧')}</span>${escapeHtml(p.name)}${cls}
+              </td>
+              <td class="py-3 px-3 text-center">${statusBadge}</td>
+              <td class="py-3 px-3 text-center text-emerald-700">${p.correct_count || 0}/10</td>
+              <td class="py-3 px-3 text-center font-black text-base text-rose-700">${p.score || 0}</td>
+              <td class="py-3 px-3 text-right font-mono text-sky-700">${timeText}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderTeacherDashboard() {
+        const total = allPlayers.length;
+        const playing = allPlayers.filter((p) => p.status === 'playing').length;
+        const finished = allPlayers.filter((p) => p.status === 'finished').length;
+        const avg = total > 0
+          ? Math.round(allPlayers.reduce((sum, p) => sum + (p.score || 0), 0) / total)
+          : 0;
+
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statPlaying').textContent = playing;
+        document.getElementById('statFinished').textContent = finished;
+        document.getElementById('statAvgScore').textContent = avg;
+
+        const tbody = document.getElementById('leaderboardBody');
+        if (total === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-stone-400">No students have joined the room yet...</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = allPlayers.map((p, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+          const rowBg = rank === 1 ? 'bg-amber-50/75' : rank === 2 ? 'bg-stone-50/75' : rank === 3 ? 'bg-orange-50/50' : '';
+          let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">Waiting</span>`;
+          if (p.status === 'playing') {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">Q${p.current_question || 1}/10</span>`;
+          } else if (p.status === 'finished') {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Finished</span>`;
+          }
+          const timeText = p.total_time_ms > 0 ? `${(p.total_time_ms / 1000).toFixed(2)}s` : '—';
+          const cls = p.class_name ? ` <span class="text-xs text-stone-400">(${escapeHtml(p.class_name)})</span>` : '';
+          return `
+            <tr class="${rowBg} hover:bg-amber-100/40 transition">
+              <td class="py-3 px-3 text-center font-black">${medal}</td>
+              <td class="py-3 px-3 text-stone-900">
+                <span class="mr-1.5">${escapeHtml(p.avatar || '🧧')}</span>${escapeHtml(p.name)}${cls}
+              </td>
+              <td class="py-3 px-3 text-center font-mono text-xs text-rose-700">${escapeHtml(p.exam_seed || '—')}</td>
+              <td class="py-3 px-3 text-center">${statusBadge}</td>
+              <td class="py-3 px-3 text-center text-emerald-700">${p.correct_count || 0}/10</td>
+              <td class="py-3 px-3 text-center font-black text-base text-rose-700">${p.score || 0}</td>
+              <td class="py-3 px-3 text-right font-mono text-sky-700">${timeText}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function exportLeaderboardCsv() {
+        if (allPlayers.length === 0) {
+          showToast("No student records to export yet!", "info");
+          return;
+        }
+        const headers = ["Rank", "Student Name", "Class", "Quiz Code", "Status", "Correct", "Score", "Total Time (s)"];
+        const rows = allPlayers.map((p, idx) => [
+          idx + 1,
+          `"${String(p.name || '').replace(/"/g, '""')}"`,
+          `"${String(p.class_name || '').replace(/"/g, '""')}"`,
+          p.exam_seed || '',
+          p.status || '',
+          p.correct_count || 0,
+          p.score || 0,
+          p.total_time_ms > 0 ? (p.total_time_ms / 1000).toFixed(2) : "0.00"
+        ].join(","));
+        const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Tet_Quiz_Leaderboard_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast("Leaderboard CSV downloaded!", "success");
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS
+      // =========================================================================
+      document.getElementById('supabaseSqlBlock').textContent = SUPABASE_SQL_SCHEMA;
+
+      document.querySelectorAll('#avatarPicker .avatar-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#avatarPicker .avatar-chip').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedAvatar = btn.getAttribute('data-avatar') || '🧧';
+          playSound('tick');
+        });
+      });
+
+      document.getElementById('studentNameInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        const box = document.getElementById('seedPreviewBox');
+        if (val.length >= 2) {
+          document.getElementById('seedPreviewCode').textContent = getSeedCodeFromName(val);
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('studentNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('studentJoinBtn').click();
+      });
+      document.getElementById('studentClassInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('studentJoinBtn').click();
+      });
+
+      document.getElementById('studentJoinBtn').addEventListener('click', async () => {
+        initAudio();
+        const rawName = document.getElementById('studentNameInput').value.trim();
+        const rawClass = document.getElementById('studentClassInput').value.trim();
+        if (!rawName) {
+          showToast("Please enter your full name to join!", "error");
+          document.getElementById('studentNameInput').focus();
+          return;
+        }
+        if (roomState.status === 'ended') {
+          showToast("The room is currently paused. Please wait for your teacher!", "error");
+          return;
+        }
+
+        studentName = rawName;
+        studentClass = rawClass;
+        studentSeedCode = getSeedCodeFromName(studentName);
+        studentJoinedAt = Date.now();
+        studentId = "ST_" + studentJoinedAt.toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 5).toUpperCase();
+        isQuizRunning = false;
+        currentRole = 'student';
+
+        document.getElementById('waitStudentName').textContent = studentName;
+        document.getElementById('waitAvatar').textContent = selectedAvatar;
+
+        await upsertPlayerRecord({
+          student_id: studentId,
+          room_code: ROOM_CODE,
+          name: studentName,
+          class_name: studentClass,
+          avatar: selectedAvatar,
+          exam_seed: studentSeedCode,
+          status: roomState.status === 'active' ? 'playing' : 'waiting',
+          score: 0,
+          correct_count: 0,
+          current_question: 0,
+          total_time_ms: 0,
+          joined_at: studentJoinedAt,
+          updated_at: new Date().toISOString()
+        });
+
+        if (roomState.status === 'active') {
+          startStudentQuiz();
+        } else {
+          showScreen('waitingScreen');
+          showToast("Joined the waiting room! Please wait for your teacher to start.", "success");
+        }
+      });
+
+      document.getElementById('leaveLobbyBtn').addEventListener('click', async () => {
+        const leavingId = studentId;
+        studentId = "";
+        isQuizRunning = false;
+        currentRole = null;
+        showScreen('roleScreen');
+        if (leavingId) await deletePlayerRecord(leavingId);
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        if (isAnswered) goToNextQuestion();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && isAnswered && !document.getElementById('quizScreen').classList.contains('hidden')) {
+          goToNextQuestion();
+        }
+      });
+
+      document.getElementById('tabResultRanking').addEventListener('click', () => {
+        document.getElementById('resultRankingPanel').classList.remove('hidden');
+        document.getElementById('resultReviewPanel').classList.add('hidden');
+        document.getElementById('tabResultRanking').className = "px-4 py-2 rounded-2xl bg-rose-600 text-white font-extrabold text-sm cursor-pointer transition shadow-sm";
+        document.getElementById('tabResultReview').className = "px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-rose-900 font-extrabold text-sm cursor-pointer transition";
+        renderResultRanking();
+      });
+
+      document.getElementById('tabResultReview').addEventListener('click', () => {
+        document.getElementById('resultRankingPanel').classList.add('hidden');
+        document.getElementById('resultReviewPanel').classList.remove('hidden');
+        document.getElementById('tabResultReview').className = "px-4 py-2 rounded-2xl bg-rose-600 text-white font-extrabold text-sm cursor-pointer transition shadow-sm";
+        document.getElementById('tabResultRanking').className = "px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-rose-900 font-extrabold text-sm cursor-pointer transition";
+      });
+
+      document.getElementById('replayCelebrationBtn').addEventListener('click', () => {
+        playSound('celebrate');
+        launchFireworks();
+      });
+
+      document.getElementById('playAgainBtn').addEventListener('click', async () => {
+        if (roomState.status === 'ended') {
+          showToast("The room is currently paused!", "error");
+          return;
+        }
+        studentJoinedAt = Date.now();
+        studentId = "ST_" + studentJoinedAt.toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 5).toUpperCase();
+        isQuizRunning = false;
+        if (roomState.status === 'active') {
+          startStudentQuiz();
+        } else {
+          await upsertPlayerRecord({
+            student_id: studentId,
+            room_code: ROOM_CODE,
+            name: studentName,
+            class_name: studentClass,
+            avatar: selectedAvatar,
+            exam_seed: studentSeedCode,
+            status: 'waiting',
+            score: 0,
+            correct_count: 0,
+            current_question: 0,
+            total_time_ms: 0,
+            joined_at: studentJoinedAt,
+            updated_at: new Date().toISOString()
+          });
+          showScreen('waitingScreen');
+          showToast("Back in the waiting room! Waiting for your teacher.", "info");
+        }
+      });
+
+      document.getElementById('backHomeBtn').addEventListener('click', () => {
+        clearQuizTimers();
+        isQuizRunning = false;
+        currentRole = null;
+        showScreen('roleScreen');
+      });
+
+      document.getElementById('headerRankingBtn').addEventListener('click', () => {
+        const cur = getCurrentVisibleScreen();
+        if (cur === 'quizScreen') {
+          showToast("Finish your quiz first to view the Leaderboard!", "info");
+          return;
+        }
+        if (cur !== 'rankingScreen') {
+          previousScreenBeforeRanking = cur;
+        }
+        if (isSupabaseConnected) fetchSupabaseState();
+        renderPublicRanking();
+        showScreen('rankingScreen');
+      });
+
+      document.getElementById('refreshRankingBtn').addEventListener('click', async () => {
+        if (isSupabaseConnected) {
+          await fetchSupabaseState();
+        } else {
+          applySortedPlayers(loadLocalPlayers());
+        }
+        renderPublicRanking();
+        showToast("Leaderboard refreshed!", "success");
+      });
+
+      document.getElementById('closeRankingBtn').addEventListener('click', () => {
+        showScreen(previousScreenBeforeRanking || 'roleScreen');
+      });
+
+      document.getElementById('bgmToggleBtn').addEventListener('click', () => {
+        bgmEnabled = !bgmEnabled;
+        const icon = document.getElementById('bgmIcon');
+        const label = document.getElementById('bgmLabel');
+        if (bgmEnabled) {
+          startBGM();
+          icon.textContent = "🎵";
+          label.textContent = "Music: On";
+        } else {
+          stopBGM();
+          icon.textContent = "🔇";
+          label.textContent = "Music: Off";
+        }
+      });
+
+      document.getElementById('sfxToggleBtn').addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        const icon = document.getElementById('sfxIcon');
+        const label = document.getElementById('sfxLabel');
+        if (sfxEnabled) {
+          initAudio();
+          icon.textContent = "🔊";
+          label.textContent = "SFX: On";
+          playSound('tick');
+        } else {
+          icon.textContent = "🔈";
+          label.textContent = "SFX: Off";
+        }
+      });
+
+      document.getElementById('teacherLoginBtn').addEventListener('click', () => {
+        initAudio();
+        const pin = document.getElementById('teacherPinInput').value.trim();
+        if (pin !== TEACHER_PIN) {
+          showToast("Incorrect teacher PIN!", "error");
+          document.getElementById('teacherPinInput').value = "";
+          return;
+        }
+        currentRole = 'teacher';
+        document.getElementById('teacherPinInput').value = "";
+        showScreen('teacherScreen');
+        updateRoomStatusUI();
+        renderTeacherDashboard();
+        showToast("Teacher login successful!", "success");
+      });
+
+      document.getElementById('teacherPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('teacherLoginBtn').click();
+      });
+
+      document.getElementById('teacherLogoutBtn').addEventListener('click', () => {
+        currentRole = null;
+        showScreen('roleScreen');
+      });
+
+      document.getElementById('btnStartRoom').addEventListener('click', async () => {
+        const ok = await updateRoomRecord('active');
+        if (ok) {
+          showToast("LIVE PLAY enabled! All waiting students have started.", "success");
+          playSound('correct');
+        }
+      });
+
+      document.getElementById('btnWaitingRoom').addEventListener('click', async () => {
+        const ok = await updateRoomRecord('waiting');
+        if (ok) {
+          showToast("WAITING ROOM enabled — Students will wait for approval.", "info");
+          playSound('tick');
+        }
+      });
+
+      document.getElementById('btnPauseRoom').addEventListener('click', async () => {
+        const ok = await updateRoomRecord('ended');
+        if (ok) {
+          showToast("Room PAUSED — New entries are locked.", "info");
+          playSound('tick');
+        }
+      });
+
+      document.getElementById('btnCelebrateRoom').addEventListener('click', () => {
+        playSound('celebrate');
+        launchFireworks();
+        showToast("Congratulations to our Top Students! 🎆", "success");
+      });
+
+      document.getElementById('btnResetRoom').addEventListener('click', () => {
+        customConfirm(
+          "Reset Room & Clear Scores?",
+          "All current student entries and scores will be deleted so you can start a fresh session.",
+          async () => {
+            const ok = await resetAllPlayersAndRoom();
+            if (ok) showToast("Room reset and previous scores cleared!", "success");
+          }
+        );
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', exportLeaderboardCsv);
+
+      function openSupabaseModal() {
+        const cfg = getSavedSupabaseConfig();
+        document.getElementById('sbUrlInput').value = cfg ? cfg.url : '';
+        document.getElementById('sbKeyInput').value = cfg ? cfg.anonKey : '';
+        document.getElementById('sbTestStatus').textContent = isSupabaseConnected
+          ? "✅ Connected to Supabase"
+          : "ℹ️ Currently in Local Mode";
+        const modal = document.getElementById('supabaseModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeSupabaseModal() {
+        const modal = document.getElementById('supabaseModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('openSupabaseModalBtn').addEventListener('click', openSupabaseModal);
+      document.getElementById('closeSupabaseModalBtn').addEventListener('click', closeSupabaseModal);
+
+      document.getElementById('saveSupabaseConfigBtn').addEventListener('click', async () => {
+        const url = document.getElementById('sbUrlInput').value.trim();
+        const anonKey = document.getElementById('sbKeyInput').value.trim();
+        const statusEl = document.getElementById('sbTestStatus');
+        if (!url || !anonKey) {
+          statusEl.textContent = "❌ Please enter both URL and Key";
+          return;
+        }
+        statusEl.textContent = "⏳ Testing connection...";
+        safeSetStorage(LS_SB_CONFIG, JSON.stringify({ url, anonKey }));
+        const connected = await initDataLayer();
+        if (connected) {
+          statusEl.textContent = "✅ Connected & syncing with Supabase!";
+          showToast("Connected to Supabase Realtime!", "success");
+        } else {
+          statusEl.textContent = "⚠️ Connection failed (make sure you ran the SQL setup)";
+          showToast("Check your URL/Key or run the SQL setup in Supabase.", "error");
+        }
+      });
+
+      document.getElementById('clearSupabaseConfigBtn').addEventListener('click', async () => {
+        safeRemoveStorage(LS_SB_CONFIG);
+        document.getElementById('sbUrlInput').value = '';
+        document.getElementById('sbKeyInput').value = '';
+        await initDataLayer();
+        document.getElementById('sbTestStatus').textContent = "ℹ️ Switched to Local Mode";
+        showToast("Switched to Local Mode.", "info");
+      });
+
+      document.getElementById('copySqlBtn').addEventListener('click', () => {
+        const text = SUPABASE_SQL_SCHEMA;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast("Supabase SQL copied to clipboard!", "success"))
+            .catch(() => fallbackCopyText(text));
+        } else {
+          fallbackCopyText(text);
+        }
+      });
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast("Supabase SQL copied to clipboard!", "success");
+        } catch (e) {
+          showToast("Could not auto-copy. Please select and copy manually.", "error");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // =========================================================================
+      // 9. BOOTSTRAP
+      // =========================================================================
+      createFallingPetals();
+      initDataLayer();
+    })();
+  </script>
+</body>
+</html>
